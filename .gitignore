@@ -1,0 +1,17 @@
+.env
+.env.*
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+raw/
+raw_work/
+raw_pairs/
+plant_images/
+images/
+json/
+corpus/
+datasets/
+export/
+*.zip
+*.tar
+*.tar.gz
