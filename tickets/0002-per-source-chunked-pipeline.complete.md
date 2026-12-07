@@ -37,3 +37,10 @@ Implemented the per-source, disk-saving, metadata-filtered, chunk-committed pipe
 
 #### Verification
 - Offline validation (`validate_ticket0002.py`) against [GreenThumb.ipynb](file:///C:/Users/samue/Projects/greenthumb-dataset/GreenThumb.ipynb) exited with code `0` (`ALL TICKET 0002 PER-SOURCE CHUNKED PIPELINE TESTS PASSED!`), verifying JSON/AST syntax across all 11 cells, 18-source registry load, metadata filtering, per-source chunk commits (`chunk_0001`, `chunk_0002`), teardown resume, immediate raw/pair cleanup, link-only failure logging, and corpus/export/reset cells using lightweight `PIL`/`pydantic` shims and a mock VLM handler. Live GPU VLM inference, remote dataset downloads, and remote HF/Drive/Git commits were not run locally.
+
+---
+
+### Addendum: SigLIP Pre-VLM Plant Gate (>= 80% Certainty)
+- Added `ENABLE_SIGLIP_PLANT_GATE = True`, `SIGLIP_MODEL_ID = "google/siglip-base-patch16-224"`, `SIGLIP_PLANT_MIN_PROB = 0.80`, `load_siglip_gate()`, and `run_siglip_plant_check()` in [GreenThumb.ipynb](file:///C:/Users/samue/Projects/greenthumb-dataset/GreenThumb.ipynb) (Cells 1, 3, 4, 6), using `sentencepiece`/`protobuf` and initializing `SIGLIP_HANDLE` in Cell 6 prior to streaming sources.
+- Before calling `run_vlm_on_pair()` in `process_downloaded_item()`, every candidate `512x512` image is scored via SigLIP softmax across plant vs. non-plant prompts; images scoring `< 0.80` are rejected before VLM inference (`failure_stage="siglip_plant_gate"`, `failure_reason="siglip_below_threshold"`), logged link-only to `failures.jsonl`, counted in `PIPELINE_STATS["siglip_rejected"]`, and cleaned up immediately. Passing records retain `"siglip_plant_prob"`.
+- Verified via offline test suite (`test_source_schema.py` — `ALL SOURCE SCHEMA & NORMALIZATION TESTS PASSED!`) using `CUSTOM_SIGLIP_FN` and shims, confirming `< 0.80` blocks VLM execution and logs to `failures.jsonl`, while `>= 0.80` proceeds to VLM. Live `google/siglip-base-patch16-224` inference was not run locally.
